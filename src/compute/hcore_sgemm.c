@@ -91,7 +91,7 @@ void __sqra(int _M,
     if ((_Ark + _Crk) > 2*maxrank){
         fprintf(stderr, "%s %s %d: Sum of ranks (%d) is too big! _Ark:%d _Crk:%d maxrank:%d (x2: %d)\n",
                 __FILE__, __func__, __LINE__, (_Ark + _Crk), _Ark, _Crk, maxrank, 2*maxrank);
-        exit(-1);
+        hcore_fatal();
     }
     int nelm_AU = AU_nrows * AU_ncols;
     int incOne = 1;
@@ -131,7 +131,7 @@ void __sqra(int _M,
         fprintf(stderr,
                 "%s %d ERROR in LAPACKE_sgeqrf(1:CU_nrows:%d 2:CU_ncols:%d 3:_CU:%p 4:ld_CU:%d 5:qrtauA:%p) info=%d maxrank:%d\n",
                 __FILE__, __LINE__, CU_nrows, CU_ncols, _CU, ld_CU, qrtauA, info, maxrank);
-        exit(-1);
+        hcore_fatal();
     }
     //hc_printmat(_AU, _M, _M, ld_AU);
 }
@@ -187,7 +187,7 @@ void __sqrb(
         fprintf(stderr, "%s %s %d: Sum of two ranks (%d) is too big! \
                 AcolBcolT:%d _Crk:%d maxrank:%d (x2: %d)\n",
                 __FILE__, __func__, __LINE__, (AcolBcolT_nrows + _Crk), AcolBcolT, _Crk, maxrank, 2*maxrank);
-        exit(-1);
+        hcore_fatal();
     }
     // (AV*BV^T) * BU^T
     if(sgemm_print_index){
@@ -219,7 +219,7 @@ void __sqrb(
         fprintf(stderr,
                 "%s %d ERROR in LAPACKE_dgeqrf(1:CV_nrows:%d 2:CV_ncols:%d 3:_CV:%p 4:ld_CV:%d 5:qrtauB:%p) info=%d maxrank:%d\n",
                 __FILE__, __LINE__, CV_nrows, CV_ncols, _CV, ld_CV, qrtauB,info,  maxrank);
-        exit(-1);
+        hcore_fatal();
     }
     flops->update += flop_counts('q', CV_nrows, CV_ncols, 0, 0);  
 }
@@ -282,7 +282,7 @@ void __sqrb_b_dense(
         fprintf(stderr,
                 "%s %d ERROR in LAPACKE_dgeqrf(1:CV_nrows:%d 2:CV_ncols:%d 3:_CV:%p 4:ld_CV:%d 5:qrtauB:%p) info=%d maxrank:%d\n",
                 __FILE__, __LINE__, CV_nrows, CV_ncols, _CV, ld_CV, qrtauB,info,  maxrank);
-        exit(-1);
+        hcore_fatal();
     }
     flops->update += flop_counts('q', CV_nrows, CV_ncols, 0, 0);  
 }
@@ -317,7 +317,7 @@ void __ssvd(
 
     if(rA_nrows != rA_ncols && sgemm_use_trmm == 1){
         printf("TRMM cannot be used because R coming from QR factorization of A is not square nrows: %d ncols:%d \n", rA_nrows, rA_ncols);
-        exit(1);
+        hcore_fatal();
     }
     assert(_rA != NULL);
 
@@ -429,7 +429,7 @@ void __ssvd(
                 T_nrows, T_ncols, _T, ld_T, sigma,
                 _U, ld_U, _V, ld_V,
                 svdsuperb);
-        exit(-1);
+        hcore_fatal();
     }
     flops->update += flop_counts('s', T_nrows, 0,0,0);
     int U_nrows, U_ncols, V_nrows, V_ncols;
@@ -464,7 +464,7 @@ void __ssvd(
     }
     if(finalrank > maxrank){
         fprintf(stderr, "%s %s %d: Rank after truncation is too big! finalrank:%d maxrank:%d\n", __FILE__, __func__, __LINE__, finalrank, maxrank);
-        exit(-1);
+        hcore_fatal();
     }
 
     if(sgemm_print_index){int i;
@@ -590,7 +590,7 @@ void __snewu(
                 }
             }
         }
-        exit(-1);
+        hcore_fatal();
     }
     flops->update += flop_counts('o', CU_nrows, U_ncols, min_MK, 1);  
     U_nrows = CU_nrows;
@@ -661,7 +661,7 @@ void __snewv(
         fprintf(stderr,
                 "%s %d ERROR in LAPACKE_dormqr() info=%d\n",
                 __FILE__, __LINE__, info);
-        exit(-1);
+        hcore_fatal();
     }
     flops->update += flop_counts('o', V_nrows, CV_nrows, min_MK, 2);  
     V_ncols  = CV_nrows;
@@ -742,7 +742,7 @@ void HCORE_sgemm(HCORE_enum transA, HCORE_enum transB,
     int _Crk = (int)(Crk[0]);
     if(_Ark == 0 || _Brk == 0 || _Crk == 0){
         fprintf(stderr, "%s %d: _Ark=%d _Brk=%d _Crk=%d. These rank values should not be zero.\n", __FILE__, __LINE__, _Ark, _Brk, _Crk);
-        exit(-1);
+        hcore_fatal();
     }
 
     int _M = M; int _N = N;
@@ -838,7 +838,7 @@ void HCORE_sgemm(HCORE_enum transA, HCORE_enum transB,
             _AV, ld_AV, _Ark, _BU, ld_BU, _BV, ld_BV, _Brk, qrtauB, qrb_aubut, flops);
     if(CU_ncols == 0 || CV_ncols == 0){
         fprintf(stderr, "%s %d: CU_ncols=%d CV_ncols=%d. These values should not be zero.\n", __FILE__, __LINE__, CU_ncols, CV_ncols);
-        exit(-1);
+        hcore_fatal();
     }
     if(use_scratch == 0) {
         free(qrb_aubut);
@@ -923,7 +923,7 @@ void HCORE_sgemm(HCORE_enum transA, HCORE_enum transB,
     }
     if(ld_newV < CU_ncols){
         fprintf(stderr, "%s %d: Increase maxrank. %d is not enough ld_newV:%d CU_ncols:%d\n", __FILE__, __LINE__, maxrk, ld_newV, CU_ncols);
-        exit(-1);
+        hcore_fatal();
     }
     __ssvd(
             _M,
@@ -1078,9 +1078,12 @@ void HCORE_sgemm_qr_svd_b_dense(int transA, int transB,
     //hcore_sgemm(Aij, ik, Ajk, -1, rank, acc);
     int _Ark = (int)(Ark[0]);
     int _Crk = (int)(Crk[0]);
-    if(_Ark == 0 || _Crk == 0){
-        fprintf(stderr, "%s %d: _Ark=%d _Crk=%d. These rank values should not be zero.\n", __FILE__, __LINE__, _Ark, _Crk);
-        exit(-1);
+    /* C of rank 0 (a zero tile, e.g. from a compactly supported kernel, that
+     * receives fill-in) is valid: [CU AU] is AU, as in HCORE_?gemm_qr_svd.
+     * An A of rank 0 is skipped by the callers. */
+    if(_Ark == 0){
+        fprintf(stderr, "%s %d: _Ark=%d _Crk=%d. A rank-0 A must be skipped by the caller.\n", __FILE__, __LINE__, _Ark, _Crk);
+        hcore_fatal();
     }
 
     int _M = M; int _N = N;
@@ -1174,7 +1177,7 @@ void HCORE_sgemm_qr_svd_b_dense(int transA, int transB,
             _AV, ld_AV, _Ark, _B, ld_B, qrtauB, flops); /* NOT USED, qrb_aubut);*/
     if(CU_ncols == 0 || CV_ncols == 0){
         fprintf(stderr, "%s %d: CU_ncols=%d CV_ncols=%d. These values should not be zero.\n", __FILE__, __LINE__, CU_ncols, CV_ncols);
-        exit(-1);
+        hcore_fatal();
     }
     if(use_scratch == 0) {
         free(qrb_aubut);
@@ -1258,7 +1261,7 @@ void HCORE_sgemm_qr_svd_b_dense(int transA, int transB,
     }
     if(ld_newV < CU_ncols){ /* ld_newV=2*maxrank CU_ncols=Crk+Ark */
         fprintf(stderr, "%s %d: Increase computation maxrank. %d is not enough ld_newV:%d CU_ncols:%d\n", __FILE__, __LINE__, maxrk, ld_newV, CU_ncols);
-        exit(-1);
+        hcore_fatal();
     }
     __ssvd(
             _M,
@@ -1373,7 +1376,7 @@ void HCORE_sgemm_qr_svd(int transA, int transB,
     int _Crk = (int)(Crk[0]);
     /*if(_Ark == 0 || _Brk == 0 || _Crk == 0){
         fprintf(stderr, "%s %d: _Ark=%d _Brk=%d _Crk=%d. These rank values should not be zero.\n", __FILE__, __LINE__, _Ark, _Brk, _Crk);
-        exit(-1);
+        hcore_fatal();
     }*/
 
     int _M = M; int _N = N;
@@ -1468,7 +1471,7 @@ void HCORE_sgemm_qr_svd(int transA, int transB,
             _AV, ld_AV, _Ark, _BU, ld_BU, _BV, ld_BV, _Brk, qrtauB, qrb_aubut, flops);
     if(CU_ncols == 0 || CV_ncols == 0){
         fprintf(stderr, "%s %d: CU_ncols=%d CV_ncols=%d. These values should not be zero.\n", __FILE__, __LINE__, CU_ncols, CV_ncols);
-        exit(-1);
+        hcore_fatal();
     }
     if(use_scratch == 0) {
         free(qrb_aubut);
@@ -1552,7 +1555,7 @@ void HCORE_sgemm_qr_svd(int transA, int transB,
     }
     if(ld_newV < CU_ncols){ /* ld_newV=2*maxrank CU_ncols=Crk+Ark */
         fprintf(stderr, "%s %d: Increase computation maxrank. %d is not enough ld_newV:%d CU_ncols:%d\n", __FILE__, __LINE__, maxrk, ld_newV, CU_ncols);
-        exit(-1);
+        hcore_fatal();
     }
     __ssvd(
             _M,
@@ -1647,7 +1650,7 @@ void HCORE_sgemm_ormqr(int transA, int transB,
     int ncols_qA = CU_ncols;
     if(new_UVrk > storage_maxrank) {
         fprintf(stderr, "%s %d: Increase storage maxrank %d. Observed rank for U and V is %d\n", __FILE__, __LINE__, storage_maxrank, new_UVrk);
-        exit(-1);
+        hcore_fatal();
     }
     __snewu(_M,
             ncols_qA,
