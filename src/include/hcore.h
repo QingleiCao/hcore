@@ -130,4 +130,10 @@
 #define HCORE_Right           142
 
 typedef int  HCORE_enum;
+/* Fatal HCORE error inside a runtime task: the message is printed by the
+ * caller; stop the process at once. exit() from a worker thread would run the
+ * atexit handlers and unload the CUDA runtime under the threads still using
+ * it, turning a diagnosable error into a SIGSEGV or SIGBUS. */
+void hcore_fatal(void) __attribute__((noreturn));
+
 #endif
